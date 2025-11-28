@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isaichat - Real-Time Chat</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcome-screen" class="screen active">
+        <div class="welcome-container">
+            <div class="logo">
+                <i class="fas fa-comments"></i>
+                <h1>Isaichat</h1>
+            </div>
+            <p>Connect with people nearby and make new friends</p>
+            <div class="auth-buttons">
+                <button id="signup-btn" class="auth-btn btn-primary">Sign Up</button>
+                <button id="login-btn" class="auth-btn btn-secondary">Log In</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Up Screen -->
+    <div id="signup-screen" class="screen">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h2>Create Account</h2>
+                <p>Join Isaichat today</p>
+            </div>
+            <div class="profile-preview">
+                <div class="profile-avatar" id="profile-avatar-preview">U</div>
+                <div id="profile-name-preview">User</div>
+            </div>
+            <form id="signup-form">
+                <div class="input-group">
+                    <input type="text" id="signup-name" placeholder="Full Name" required>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="signup-username" placeholder="Username" required>
+                </div>
+                <div class="input-group">
+                    <input type="email" id="signup-email" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <input type="tel" id="signup-phone" placeholder="Phone Number" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="signup-password" placeholder="Password" required minlength="6">
+                    <div class="password-strength">
+                        <div class="password-strength-bar" id="password-strength-bar"></div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="signup-confirm-password" placeholder="Confirm Password" required>
+                </div>
+                <button type="submit" class="btn-primary" id="signup-submit-btn">Create Account</button>
+            </form>
+            <div class="auth-footer">
+                <p>Already have an account? <span class="auth-switch" id="switch-to-login">Log In</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h2>Welcome Back</h2>
+                <p>Sign in to your account</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <input type="email" id="login-email" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="login-password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-primary" id="login-submit-btn">Sign In</button>
+            </form>
+            <div class="auth-footer">
+                <p>Don't have an account? <span class="auth-switch" id="switch-to-signup">Sign Up</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="main-app-screen" class="screen">
+        <!-- App Header -->
+        <div class="app-header">
+            <div class="header-left">
+                <span>Isaichat</span>
+            </div>
+            <div class="header-right">
+                <i class="fas fa-search" style="margin-right: 1rem; cursor: pointer;"></i>
+                <i class="fas fa-ellipsis-v" style="cursor: pointer;"></i>
+            </div>
+        </div>
+
+        <!-- App Views -->
+        <div class="app-views">
+            <!-- Chats List View -->
+            <div id="chats-view" class="app-view active">
+                <div class="chats-list" id="chats-list">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading chats...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Friends View -->
+            <div id="add-friends-view" class="app-view">
+                <div class="add-friends-view">
+                    <div class="search-container">
+                        <input type="text" class="search-input" id="friend-search" placeholder="Search by email or phone number...">
+                    </div>
+                    <div class="search-options">
+                        <button class="search-option-btn active" data-type="email">Search by Email</button>
+                        <button class="search-option-btn" data-type="phone">Search by Phone</button>
+                    </div>
+                    <div class="users-list" id="users-list">
+                        <div class="empty-state">
+                            <i class="fas fa-search"></i>
+                            <h3>Find Friends</h3>
+                            <p>Search for friends using their email address or phone number</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Screen -->
+            <div id="chat-view" class="app-view">
+                <div class="chat-header-detailed">
+                    <div class="back-button" id="back-to-chats">
+                        <i class="fas fa-arrow-left"></i>
+                    </div>
+                    <div class="chat-avatar">
+                        <span id="chat-avatar-text">U</span>
+                        <div class="online-indicator" id="chat-online-indicator" style="display: none;"></div>
+                    </div>
+                    <div class="chat-user-info">
+                        <div class="chat-with-name" id="chat-with-name">Loading...</div>
+                        <div class="status-online" id="chat-status">online</div>
+                    </div>
+                </div>
+                <div class="chat-messages" id="chat-messages">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading messages...</p>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="message-input" placeholder="Type a message...">
+                    <button class="send-btn" id="send-message">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-view" class="app-view">
+                <div class="settings-list">
+                    <div class="setting-item" id="edit-profile">
+                        <span>Edit Profile</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="setting-item">
+                        <span>Privacy</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="setting-item">
+                        <span>Notifications</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="setting-item" id="logout-btn">
+                        <span style="color: #e74c3c;">Logout</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="app-nav">
+            <div class="nav-item active" data-view="chats">
+                <i class="fas fa-comment"></i>
+                <div>Chats</div>
+            </div>
+            <div class="nav-item" data-view="add-friends">
+                <i class="fas fa-user-plus"></i>
+                <div>Add Friends</div>
+            </div>
+            <div class="nav-item" data-view="settings">
+                <i class="fas fa-cog"></i>
+                <div>Settings</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/script.js"></script>
+</body>
+</html>
